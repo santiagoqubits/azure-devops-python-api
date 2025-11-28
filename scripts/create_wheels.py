@@ -4,30 +4,17 @@
 # --------------------------------------------------------------------------------------------
 
 from __future__ import print_function
-
-import sys
-import glob
 import os
-from subprocess import check_call, CalledProcessError
+import sys
 
-root_dir = os.path.abspath(os.path.join(os.path.abspath(__file__), '..', '..'))
-os.chdir(root_dir)
+# Add the scripts directory to the path
+sys.path.insert(0, os.path.dirname(__file__))
 
+from common import exec_command, find_files
 
-def exec_command(command, cwd):
-    try:
-        print('CWD: ' + cwd)
-        print('Executing: ' + command)
-        check_call(command.split(), cwd=cwd)
-        print()
-    except CalledProcessError as err:
-        print(err, file=sys.stderr)
-        sys.exit(1)
-
-
-setup_files = [setup_file for root, dirs, files in os.walk(root_dir)
-               for setup_file in glob.glob(os.path.join(root, 'setup.py'))]
+# Find all setup.py files
+setup_files = find_files('setup.py')
 
 # sdist packages
-for file in setup_files:
-    exec_command('python setup.py bdist_wheel --universal', os.path.dirname(file))
+for setup_file in setup_files:
+    exec_command('python setup.py bdist_wheel --universal', os.path.dirname(setup_file))

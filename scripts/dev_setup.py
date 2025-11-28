@@ -4,37 +4,29 @@
 # --------------------------------------------------------------------------------------------
 
 from __future__ import print_function
-
-import sys
-import glob
 import os
-from subprocess import check_call, CalledProcessError
+import sys
 
-def exec_command(command):
-    try:
-        print('Executing: ' + command)
-        check_call(command.split(), cwd=root_dir)
-        print()
-    except CalledProcessError as err:
-        print(err, file=sys.stderr)
-        sys.exit(1)
+# Add the scripts directory to the path
+sys.path.insert(0, os.path.dirname(__file__))
 
+from common import exec_command
 
 print('Running dev setup...')
 
 root_dir = os.path.abspath(os.path.join(os.path.abspath(__file__), '..', '..'))
 print('Root directory \'{}\'\n'.format(root_dir))
 
-exec_command('python -m pip install --upgrade pip')
-exec_command('python -m pip install --upgrade wheel')
+exec_command('python -m pip install --upgrade pip', cwd=root_dir)
+exec_command('python -m pip install --upgrade wheel', cwd=root_dir)
 
 # install general requirements
-if os.path.isfile('./requirements.txt'):
-    exec_command('pip install -r requirements.txt')
+if os.path.isfile(os.path.join(root_dir, 'requirements.txt')):
+    exec_command('pip install -r requirements.txt', cwd=root_dir)
 
 # install dev packages
-exec_command('pip install -e azure-devops')
+exec_command('pip install -e azure-devops', cwd=root_dir)
 
 # install packaging requirements
-if os.path.isfile('./scripts/packaging_requirements.txt'):
-    exec_command('pip install -r scripts/packaging_requirements.txt')
+if os.path.isfile(os.path.join(root_dir, 'scripts', 'packaging_requirements.txt')):
+    exec_command('pip install -r scripts/packaging_requirements.txt', cwd=root_dir)
